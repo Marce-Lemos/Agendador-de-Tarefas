@@ -1,6 +1,5 @@
 package com.marce_lemos.usuario.infrastructure.security;
 
-import com.marce_lemos.springbasico.Infrastructure.security.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,7 +1,5 @@
 package com.marce_lemos.usuario.infrastructure.security;
 
-import com.marce_lemos.springbasico.Infrastructure.security.JwtRequestFilter;
-import com.marce_lemos.springbasico.Infrastructure.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
