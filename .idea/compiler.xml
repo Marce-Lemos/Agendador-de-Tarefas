@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <bytecodeTargetLevel>
+      <module name="com.marce-lemos.usuario" target="17" />
+      <module name="com.marce-lemos.usuario.main" target="17" />
+      <module name="com.marce-lemos.usuario.test" target="17" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="com.marce-lemos.usuario" options="-parameters" />
+      <module name="com.marce-lemos.usuario.main" options="-parameters" />
+      <module name="com.marce-lemos.usuario.test" options="-parameters" />
+    </option>
+  </component>
+</project>
