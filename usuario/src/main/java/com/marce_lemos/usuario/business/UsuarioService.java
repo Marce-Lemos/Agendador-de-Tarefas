@@ -1,10 +1,13 @@
 package com.marce_lemos.usuario.business;
 
-import com.marce_lemos.usuario.business.converter.UsuarioConverter;
 import com.marce_lemos.usuario.business.Dtos.UsuarioDTO;
+import com.marce_lemos.usuario.business.converter.UsuarioConverter;
 import com.marce_lemos.usuario.infrastructure.Entity.Usuario;
+import com.marce_lemos.usuario.infrastructure.Exceptions.ConflictException;
+import com.marce_lemos.usuario.infrastructure.Exceptions.ResourceNotFoundException;
 import com.marce_lemos.usuario.infrastructure.Repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,8 +16,12 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final UsuarioConverter usuarioConverter;
+    private final PasswordEncoder passwordEncoder;
 
     public UsuarioDTO salvarUsuario(UsuarioDTO usuarioDTO) {
+
+        emailExiste(usuarioDTO.getEmail());
+        usuarioDTO.setSenha(passwordEncoder.encode(usuarioDTO.getSenha()));
         Usuario usuario = usuarioConverter.paraUsuario(usuarioDTO);
 
         return usuarioConverter.paraUsuarioDTO(
@@ -22,5 +29,29 @@ public class UsuarioService {
         );
     }
 
+    public void emailExiste(String email){
+        try {
+            boolean existe = verificarEmailExistente(email);
+            if (existe) {
+                throw new ConflictException("Email: %s já cadastrado!".formatted(email));
+            }
+        } catch (ConflictException e){
+            throw new ConflictException("Email já cadastrado! %s".formatted(e.getCause()));
+        }
+    }
+
+    public boolean verificarEmailExistente(String email) {
+        return usuarioRepository.existsByEmail(email);
+    }
+
+    public Usuario buscaPorEmail(String email) {
+        return usuarioRepository.findByEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado: " + email)
+        );
+    }
+
+    public void deletaPorEmail(String email) {
+        usuarioRepository.deleteByEmail(email);
+    }
 
 }
