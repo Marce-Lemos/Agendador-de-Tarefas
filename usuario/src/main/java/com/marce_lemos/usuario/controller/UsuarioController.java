@@ -1,9 +1,10 @@
 package com.marce_lemos.usuario.controller;
 
 
+import com.marce_lemos.usuario.business.Dtos.EnderecoDTO;
+import com.marce_lemos.usuario.business.Dtos.TelefoneDTO;
 import com.marce_lemos.usuario.business.Dtos.UsuarioDTO;
 import com.marce_lemos.usuario.business.UsuarioService;
-import com.marce_lemos.usuario.infrastructure.Entity.Usuario;
 import com.marce_lemos.usuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +37,7 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public ResponseEntity<Usuario> buscaUsuarioPorEmail(@RequestParam("email") String email){
+    public ResponseEntity<UsuarioDTO> buscaUsuarioPorEmail(@RequestParam("email") String email){
         return ResponseEntity.ok(usuarioService.buscaPorEmail(email));
     }
 
@@ -52,4 +53,18 @@ public class UsuarioController {
 
         return ResponseEntity.ok(usuarioService.atualizaDadosUsuario(token, usuarioDTO));
     }
+
+    @PutMapping("/endereco")
+    public ResponseEntity<EnderecoDTO> atualizaEndereco(@RequestBody EnderecoDTO dto,
+                                                        @RequestParam("id") Long id){
+        return ResponseEntity.ok(usuarioService.atualizaEndereco(id, dto));
+    }
+
+    @PutMapping("/telefone")
+    public ResponseEntity<TelefoneDTO> atualizaTelefone(@RequestBody TelefoneDTO dto,
+                                                        @RequestParam("id") Long id){
+        return ResponseEntity.ok(usuarioService.atualizaTelefone(id, dto));
+    }
+
+
 }
