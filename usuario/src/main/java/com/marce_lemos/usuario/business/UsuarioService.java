@@ -6,6 +6,7 @@ import com.marce_lemos.usuario.infrastructure.Entity.Usuario;
 import com.marce_lemos.usuario.infrastructure.Exceptions.ConflictException;
 import com.marce_lemos.usuario.infrastructure.Exceptions.ResourceNotFoundException;
 import com.marce_lemos.usuario.infrastructure.Repository.UsuarioRepository;
+import com.marce_lemos.usuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioConverter usuarioConverter;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
     public UsuarioDTO salvarUsuario(UsuarioDTO usuarioDTO) {
 
@@ -54,4 +56,21 @@ public class UsuarioService {
         usuarioRepository.deleteByEmail(email);
     }
 
+    public UsuarioDTO atualizaDadosUsuario(String token, UsuarioDTO usuarioDTO) {
+        //retira email do token
+        String email = jwtUtil.extractUsername(token.substring(7));
+
+        //criptografia de senha caso precise
+        usuarioDTO.setSenha(usuarioDTO.getSenha() != null ? passwordEncoder.encode(usuarioDTO.getSenha()) : null);
+
+        //pega dados no banco
+        Usuario usuarioEntity = usuarioRepository.findByEmail(email).orElseThrow(
+            () -> new ResourceNotFoundException("Email não encontrado!")
+        );
+
+        //atualiza os dados passados com os do banco
+        Usuario usuario = usuarioConverter.updateUsuario(usuarioDTO, usuarioEntity);
+
+        return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(usuario)) ;
+    }
 }
